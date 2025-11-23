@@ -39,9 +39,8 @@ public:
 	~DoublyLinkedList();
 
 	// Disabling copy constructor and assignment operator
-	DoublyLinkedList(const LinkedList& other) = delete;
-	DoublyLinkedList& operator=(const LinkedList& other) = delete;
-
+	DoublyLinkedList(const DoublyLinkedList& other) = delete;
+	DoublyLinkedList& operator=(const DoublyLinkedList& other) = delete;
 
 	// Methods
 	bool insertAtStart(T data);
@@ -55,8 +54,6 @@ public:
 
 	Node* find(T data);
 	void printList();
-
-
 };
 
 #include "DoublyLinkedList.tpp"

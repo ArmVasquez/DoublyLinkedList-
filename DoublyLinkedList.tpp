@@ -2,64 +2,64 @@
 #include <new>
 
 template <class T>
-LinkedList<T>::Iterator::Iterator(Node* ptr) : current(ptr) {}
+DoublyLinkedList<T>::Iterator::Iterator(Node* ptr) : current(ptr) {}
 
 template <class T>
-typename LinkedList<T>::Iterator& LinkedList<T>::Iterator::operator++() {
+typename DoublyLinkedList<T>::Iterator& DoublyLinkedList<T>::Iterator::operator++() {
     if (current) current = current->next;
     return *this;
 }
 
 template <class T>
-typename LinkedList<T>::Iterator LinkedList<T>::Iterator::operator++(int) {
+typename DoublyLinkedList<T>::Iterator DoublyLinkedList<T>::Iterator::operator++(int) {
     Iterator tmp = *this;
     ++(*this);
     return tmp;
 }
 
 template <class T>
-bool LinkedList<T>::Iterator::operator!=(const Iterator& other) const {
+bool DoublyLinkedList<T>::Iterator::operator!=(const Iterator& other) const {
     return current != other.current;
 }
 
 template <class T>
-bool LinkedList<T>::Iterator::operator==(const Iterator& other) const {
+bool DoublyLinkedList<T>::Iterator::operator==(const Iterator& other) const {
     return current == other.current;
 }
 
 template <class T>
-T& LinkedList<T>::Iterator::operator*() const {
+T& DoublyLinkedList<T>::Iterator::operator*() const {
     return current->data;
 }
 
 template <class T>
-T* LinkedList<T>::Iterator::operator->() const {
+T* DoublyLinkedList<T>::Iterator::operator->() const {
     return &(current->data);
 }
 
 template <class T>
-typename LinkedList<T>::Iterator LinkedList<T>::begin() const {
+typename DoublyLinkedList<T>::Iterator DoublyLinkedList<T>::begin() const {
     return Iterator(head);
 }
 
 template <class T>
-typename LinkedList<T>::Iterator LinkedList<T>::end() const {
+typename DoublyLinkedList<T>::Iterator DoublyLinkedList<T>::end() const {
     return Iterator(nullptr);
 }
 
 template <class T>
-LinkedList<T>::LinkedList() : head(nullptr) {}
+DoublyLinkedList<T>::DoublyLinkedList() : head(nullptr) {}
 
 template <class T>
-LinkedList<T>::~LinkedList() {
+DoublyLinkedList<T>::~DoublyLinkedList() {
    deleteList();
 }
 
 template <class T>
-LinkedList<T>::Node::Node(T data) : data(data), next(nullptr) {}
+DoublyLinkedList<T>::Node::Node(T data) : data(data), next(nullptr), previous(nullptr) {}
 
 template <class T>
-bool LinkedList<T>::insertAtStart(T data) {
+bool DoublyLinkedList<T>::insertAtStart(T data) {
     // Creating dynamic memory for the element
     Node *newNode = nullptr;
     newNode = new(std::nothrow) Node(data);
@@ -71,6 +71,12 @@ bool LinkedList<T>::insertAtStart(T data) {
 
     // Inserting new node
     newNode->next = head;
+    newNode->previous = nullptr;
+
+    // If list is not empty, new node is indicated as previous
+    if (head != nullptr) {
+        head->previous = newNode;
+    }
 
     head = newNode;
 
@@ -78,7 +84,7 @@ bool LinkedList<T>::insertAtStart(T data) {
 }
 
 template <class T>
-bool LinkedList<T>::insertAtEnd(T data) {
+bool DoublyLinkedList<T>::insertAtEnd(T data) {
     // Creating dynamic memory for the element
     Node *newNode = nullptr;
     newNode = new(std::nothrow) Node(data);
@@ -102,12 +108,13 @@ bool LinkedList<T>::insertAtEnd(T data) {
     }
 
     current->next = newNode;
+    newNode->previous = current;
 
     return true;
 }
 
 template <class T>
-bool LinkedList<T>::insertAtPosition(T data, unsigned int position) {
+bool DoublyLinkedList<T>::insertAtPosition(T data, unsigned int position) {
     // Inserting at start if position is 0
     if (position == 0) {
         return insertAtStart(data);
@@ -136,13 +143,20 @@ bool LinkedList<T>::insertAtPosition(T data, unsigned int position) {
 
     // Inserting new node
     newNode->next = current->next;
+    newNode->previous = current;
+
+    // Reconnecting nodes if it is not last element
+    if (current->next != nullptr) {
+        current->next->previous = newNode;
+    }
+
     current->next = newNode;
 
     return true;
 }
 
 template <class T>
-bool LinkedList<T>::deleteElement(unsigned int position) {
+bool DoublyLinkedList<T>::deleteElement(unsigned int position) {
 	// Helper for deleting first position
 	if (position == 0) {
 		return deleteFromStart();
@@ -169,13 +183,17 @@ bool LinkedList<T>::deleteElement(unsigned int position) {
 	Node *nodeToDelete = current->next;
 	current->next = nodeToDelete->next;
 
+    if (nodeToDelete->next != nullptr) {
+        nodeToDelete->next->previous = current;
+    }
+
 	delete nodeToDelete;
     nodeToDelete = nullptr;
 	return true;
 }
 
 template <class T>
-bool LinkedList<T>::deleteFromStart() {
+bool DoublyLinkedList<T>::deleteFromStart() {
     // Evaluating if list is empty
     if (head == nullptr) {
         return false;
@@ -184,6 +202,7 @@ bool LinkedList<T>::deleteFromStart() {
     // Deleting first element
     Node *nodeToDelete = head;
     head = head->next;
+    head->previous = nullptr;
 
     delete nodeToDelete;
     nodeToDelete = nullptr;
@@ -191,7 +210,7 @@ bool LinkedList<T>::deleteFromStart() {
 }
 
 template <class T>
-bool LinkedList<T>::deleteFromEnd() {
+bool DoublyLinkedList<T>::deleteFromEnd() {
     // Evaluating if list is empty
     if (head == nullptr) {
         return false;
@@ -218,7 +237,7 @@ bool LinkedList<T>::deleteFromEnd() {
 }
 
 template <class T>
-bool LinkedList<T>::deleteList() {
+bool DoublyLinkedList<T>::deleteList() {
     // Evaluating if list is empty
     if (head == nullptr) {
         return false;
@@ -241,7 +260,7 @@ bool LinkedList<T>::deleteList() {
 }
 
 template <class T>
-typename LinkedList<T>::Node* LinkedList<T>::find(T data) {
+typename DoublyLinkedList<T>::Node* DoublyLinkedList<T>::find(T data) {
     Node *current = head;
 
     // Evaluating if list is empty
@@ -263,7 +282,7 @@ typename LinkedList<T>::Node* LinkedList<T>::find(T data) {
 }
 
 template <class T>
-void LinkedList<T>::printList() {
+void DoublyLinkedList<T>::printList() {
     Node *current = head;
 
     // Evaluating if list is empty

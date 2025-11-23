@@ -3,7 +3,7 @@
 
 int main() {
 	std::cout << "Programa para lista ligada simple" << std::endl;
-	LinkedList<int> lista;
+	DoublyLinkedList<int> lista;
 
 	lista.insertAtStart(1);
 	lista.insertAtStart(2);
@@ -15,7 +15,7 @@ int main() {
 	lista.insertAtPosition(15, 10);
 
 	// Using iterator to print list
-	for (LinkedList<int>::Iterator it = lista.begin(); it != lista.end(); ++it) {
+	for (DoublyLinkedList<int>::Iterator it = lista.begin(); it != lista.end(); ++it) {
 		std::cout << *it << std::endl;
 	}
 
